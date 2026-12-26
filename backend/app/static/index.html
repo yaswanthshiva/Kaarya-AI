@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Kaarya AI · Notice to tasks</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #f7f7f1;
+            color: #183e36;
+            font: 16px/1.5 system-ui, sans-serif
+        }
+
+        main {
+            width: min(1100px, 94%);
+            margin: 32px auto
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #d0d9d1;
+            padding-bottom: 20px
+        }
+
+        strong {
+            font-size: 21px;
+            letter-spacing: -.5px
+        }
+
+        a {
+            color: #14654e
+        }
+
+        h1 {
+            font-size: clamp(30px, 5vw, 50px);
+            line-height: 1.1;
+            letter-spacing: -.04em;
+            margin: 40px 0 12px
+        }
+
+        h2 {
+            font-size: 20px;
+            margin: 0 0 16px
+        }
+
+        p {
+            margin: 6px 0 12px
+        }
+
+        small,
+        aside {
+            font-size: 14px;
+            color: #456158
+        }
+
+        section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin: 30px 0
+        }
+
+        article {
+            background: white;
+            border: 1px solid #dae3db;
+            padding: clamp(16px, 3vw, 30px);
+            border-radius: 16px;
+            min-width: 0;
+            overflow-wrap: anywhere
+        }
+
+        textarea,
+        button {
+            font: inherit;
+            border-radius: 10px
+        }
+
+        textarea {
+            color: inherit;
+            width: 100%;
+            height: 175px;
+            padding: 15px;
+            border: 1px solid #b7c9bf;
+            resize: vertical;
+            margin: 0 0 8px
+        }
+
+        button {
+            display: block;
+            background: #115844;
+            color: white;
+            border: none;
+            cursor: pointer;
+            padding: 12px 22px;
+            font-weight: 600;
+            margin-top: 16px;
+            width: 100%
+        }
+
+        button:disabled {
+            opacity: .55;
+            cursor: wait
+        }
+
+        #next {
+            padding: 14px;
+            background: #e4f5eb;
+            border-radius: 9px
+        }
+
+        #error {
+            color: #973d1b
+        }
+
+        .item {
+            border-bottom: 1px solid #dae3db;
+            padding: 14px 0
+        }
+
+        aside {
+            border-left: 3px solid #89b7a5;
+            padding-left: 10px;
+            margin-top: 6px
+        }
+
+        @media(max-width:750px) {
+            section {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <header><strong>✓ Kaarya AI</strong><a href="/docs">API docs ↗</a></header>
+        <h1>What can I start now?</h1>
+        <p>Paste one notice to see the tasks, deadlines and first available step.</p>
+        <section>
+            <article>
+                <h2><label for="notice">Notice</label></h2>
+                <textarea maxlength="6000"
+                    id="notice">Upload your resume and marksheet before submitting the placement form. Submit the form by 28 December 2026 at 5 PM IST.</textarea>
+                <small>Use fictional examples. Each click sends this text to Sarvam and may use credits. Never paste an
+                    API key here.</small>
+                <button id="extract">Extract tasks →</button>
+                <p role="alert" id="error"></p>
+            </article>
+            <article aria-live="polite">
+                <h2>Draft plan</h2>
+                <div id="next">Your first step will appear here.</div>
+                <div id="items"></div>
+            </article>
+        </section><small>Local preview · Check each suggestion against the notice. Nothing is saved or
+            scheduled.</small>
+    </main>
+    <script>
+        const el = id => document.getElementById(id);
+        function add(parent, tag, content) { const node = document.createElement(tag); node.textContent = content; parent.append(node); return node }
+        el("extract").onclick = async () => {
+            const btn = el("extract"); btn.disabled = true; el("items").replaceChildren(); el("error").textContent = ""; el("next").textContent = "Reading notice…";
+            try {
+                const res = await fetch("/api/tasks/extract", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: el("notice").value }) });
+                const data = await res.json(); if (!res.ok) throw Error(Array.isArray(data.detail) ? "Enter a notice between 1 and 6000 characters." : data.detail || "Check the server.");
+                el("next").textContent = data.next_action ? "Start with " + data.next_action : "No pending actions found.";
+                for (const t of data.tasks) {
+                    const row = add(el("items"), "div", ""); row.className = "item";
+                    add(row, "b", t.id + ". " + t.title);
+                    if (t.scheduled_text) {
+
+                        add(row, "div", "Scheduled event");
+
+                        add(
+                            row,
+                            "small",
+                            "Scheduled for " + t.scheduled_text
+                        );
+
+                    } else {
+
+                        add(
+                            row,
+                            "div",
+                            t.dependencies.length
+                                ? "Waiting on task " + t.dependencies.join(", ")
+                                : "Ready to start"
+                        );
+
+                        add(
+                            row,
+                            "small",
+                            t.deadline_text
+                                ? "Due " + t.deadline_text
+                                : "No deadline stated"
+                        );
+
+                    }
+                    if (t.evidence) {
+
+                        add(
+                            row,
+                            "aside",
+                            "“" + t.evidence + "”"
+                        );
+
+                    } else {
+
+                        const warning = add(
+                            row,
+                            "aside",
+                            "⚠ Source verification required"
+                        );
+
+                        warning.style.color = "#d97706";
+                    }
+                }
+            } catch (err) { el("error").textContent = err.message; el("next").textContent = "No plan generated." }
+            finally { btn.disabled = false }
+        };
+    </script>
+</body>
+
+</html>
