@@ -8,6 +8,8 @@ from app import config
 from app.api.tasks import router as tasks_router
 from app.api.documents import router as documents_router
 
+from app.api.unblock import router as unblock_router
+
 app = FastAPI(
     title="Kaarya AI",
     version="0.1.0",
@@ -15,6 +17,7 @@ app = FastAPI(
 )
 app.include_router(tasks_router)
 app.include_router(documents_router)
+app.include_router(unblock_router)
 
 
 @app.get("/", include_in_schema=False)

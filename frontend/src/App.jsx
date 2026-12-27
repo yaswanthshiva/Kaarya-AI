@@ -1,5 +1,6 @@
 import { useState } from "react"
 import "./index.css"
+import Today from "./components/Today"
 
 async function post(path, body) {
 
@@ -156,86 +157,11 @@ export default function App() {
 
         </section>
 
-        <section aria-live="polite">
-
-          <h2>Action plan</h2>
-
-          {!plan && (
-            <p>
-              {busy || "Your tasks and deadlines will appear here."}
-            </p>
-          )}
-
-          {plan && (
-
-            <>
-
-              <div className="next">
-
-                <small>Next action</small>
-
-                <strong>
-                  {plan.next_action || "No immediate action found"}
-                </strong>
-
-              </div>
-
-              <p>
-                {plan.tasks.length} tasks extracted
-              </p>
-
-              {plan.tasks.map(task => (
-
-                <article key={task.id}>
-
-                  <b>{task.title}</b>
-
-                  {task.deadline_text && (
-                    <div>
-                      Deadline · {task.deadline_text}
-                    </div>
-                  )}
-
-                  {task.scheduled_text && (
-                    <div>
-                      Scheduled · {task.scheduled_text}
-                    </div>
-                  )}
-
-                  {task.dependencies.length > 0 && (
-                    <div>
-                      Requires · {
-                        task.dependencies.map(id =>
-                          plan.tasks.find(
-                            item => item.id === id
-                          )?.title || "#" + id
-                        ).join(", ")
-                      }
-                    </div>
-                  )}
-
-                  {task.evidence ? (
-
-                    <details>
-                      <summary>View original evidence</summary>
-                      {task.evidence}
-                    </details>
-
-                  ) : (
-
-                    <small>Source needs review</small>
-
-                  )}
-
-                </article>
-
-              ))}
-
-            </>
-
-          )}
-
-        </section>
+        <Today
+          plan={plan}
+          setPlan={setPlan}
+          busy={busy}
+        />
 
       </div>
 

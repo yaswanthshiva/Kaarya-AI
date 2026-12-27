@@ -320,3 +320,264 @@ details[open] summary {
     font-size: 11px;
   }
 }
+
+/* Day 2 task dashboard */
+
+section[aria-live="polite"] input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin: 8px 0;
+  border: 1px solid #dbe2ee;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #172033;
+  font: inherit;
+}
+
+section[aria-live="polite"] input:focus {
+  outline: 2px solid #6366f1;
+  border-color: transparent;
+}
+
+section[aria-live="polite"] select {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 20px;
+  border: 1px solid #dbe2ee;
+  border-radius: 12px;
+  background: white;
+  color: #172033;
+  font: inherit;
+}
+
+article button {
+  margin-top: 16px;
+  padding: 12px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+
+article button:disabled {
+  background: #e2e8f0;
+  color: #64748b;
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+article>strong {
+  display: block;
+  margin-top: 14px;
+  color: #059669;
+  font-size: 15px;
+}
+
+article details {
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+
+article summary {
+  cursor: pointer;
+}
+
+article {
+  overflow-wrap: anywhere;
+}
+
+section[aria-live="polite"]>button {
+  margin-top: 20px;
+}
+
+/* Reminder editor */
+
+.reminder-editor {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid #e0e7ff;
+  border-radius: 12px;
+  background: #f8faff;
+}
+
+.reminder-editor summary {
+  font-weight: 600;
+  color: #4f46e5;
+  cursor: pointer;
+}
+
+.reminder-editor label {
+  display: block;
+  margin-top: 15px;
+  font-size: 14px;
+  color: #334155;
+}
+
+.reminder-editor input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin-top: 8px;
+  border-radius: 10px;
+  background: white;
+  border: 1px solid #cbd5e1;
+  color: #172033;
+  font: inherit;
+}
+
+.reminder-editor button {
+  margin-top: 10px;
+  padding: 12px;
+  font-size: 14px;
+}
+
+.reminder-editor p {
+  font-size: 13px;
+}
+
+/* Active reminder */
+
+article.reminder {
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-left: 5px solid #f59e0b;
+  border-radius: 16px;
+  padding: 22px;
+  margin-bottom: 20px;
+}
+
+.reminder small {
+  display: block;
+  color: #92400e;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: 10px;
+}
+
+.reminder b {
+  display: block;
+  color: #78350f;
+  font-size: 18px;
+}
+
+.reminder p {
+  color: #92400e;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.reminder button {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.reminder button:last-child {
+  background: white;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+}
+
+/* Background notifications */
+
+.push-controls {
+  padding: 18px;
+  margin-bottom: 20px;
+
+  border: 1px solid #c7d2fe;
+
+  border-radius: 14px;
+
+  background: #f5f7ff;
+}
+
+.push-controls summary {
+  font-weight: 600;
+
+  color: #4338ca;
+
+  cursor: pointer;
+}
+
+.push-controls button {
+  margin-top: 12px;
+
+  padding: 12px 16px;
+
+  border-radius: 10px;
+
+  font-size: 14px;
+}
+
+.push-controls button:nth-of-type(2) {
+  background: white;
+
+  border: 1px solid #c7d2fe;
+
+  color: #4338ca;
+}
+
+.push-controls p {
+  margin-top: 12px;
+
+  font-size: 13px;
+
+  color: #475569;
+}
+
+/* I'm stuck - AI obstacle resolution */
+
+.stuck-box {
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 14px;
+  padding: 18px;
+  margin-top: 16px;
+}
+
+.stuck-box summary {
+  color: #c2410c;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stuck-box textarea {
+  width: 100%;
+  min-height: 100px;
+  box-sizing: border-box;
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid #fdba74;
+  border-radius: 12px;
+  background: white;
+  font: inherit;
+  resize: vertical;
+}
+
+.stuck-box textarea:focus {
+  outline: 2px solid #f97316;
+  border-color: transparent;
+}
+
+.stuck-box label {
+  display: block;
+  margin-top: 14px;
+  color: #334155;
+  line-height: 1.6;
+}
+
+.stuck-box input[type="checkbox"] {
+  accent-color: #4f46e5;
+  cursor: pointer;
+}
+
+.stuck-box button {
+  margin-top: 12px;
+}
+
+.stuck-box p {
+  color: #9a3412;
+  font-size: 14px;
+}
