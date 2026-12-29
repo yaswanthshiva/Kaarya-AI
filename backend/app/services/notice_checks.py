@@ -2,6 +2,7 @@ import logging
 import re
 
 from app.schemas.task import Task
+from app.services.notice_review import review_tasks
 
 
 # ============================================================
@@ -792,6 +793,155 @@ def _ordered(
 
 
 # ============================================================
+# PREVENT DUPLICATE INTERVIEW EVENTS
+# ============================================================
+
+def _merge_interviews(
+    tasks: list[Task],
+    source: str
+) -> None:
+
+    text = " ".join(
+        source.casefold().split()
+    )
+
+    # Avoid merging separate interview requirements
+
+    if len(
+        re.findall(
+            r"\binterview\b",
+            text
+        )
+    ) != 1:
+
+        return
+
+
+    # Verify that the source contains
+    # a verification interview
+
+    if not re.search(
+        r"\bverification interview\b",
+        text
+    ):
+
+        return
+
+
+    # Normalize event titles
+
+    def title(task):
+
+        name = " ".join(
+            task.title.casefold().split()
+        ).rstrip(".!?")
+
+        return re.sub(
+            r"^(?:attend |join )?(?:the )?",
+            "",
+            name
+        )
+
+
+    # Normalize scheduled times
+
+    def slot(task):
+
+        when = " ".join(
+
+            (task.scheduled_text or "")
+            .casefold()
+            .split()
+
+        )
+
+        return re.sub(
+            r"^(?:on|for) ",
+            "",
+            when.rstrip(".!?")
+        )
+
+
+    # Identify specific interview tasks
+
+    specific = [
+
+        task for task in tasks
+
+        if title(task) == "verification interview"
+
+    ]
+
+
+    # Identify generic interview tasks
+
+    generic = [
+
+        task for task in tasks
+
+        if title(task) == "interview"
+
+    ]
+
+
+    if (
+        len(specific) != 1
+        or len(generic) != 1
+    ):
+
+        return
+
+
+    keep = specific[0]
+
+    other = generic[0]
+
+
+    # Verify that both tasks have the same time
+
+    when = slot(keep)
+
+
+    if (
+        not when
+        or when != slot(other)
+        or when not in text
+    ):
+
+        return
+
+
+    # Protect unrelated deadline tasks
+
+    if (
+        keep.deadline_text
+        or other.deadline_text
+        or keep.id == other.id
+    ):
+
+        return
+
+
+    # Avoid introducing circular dependencies
+
+    if (
+        keep.id in other.dependencies
+        or other.id in keep.dependencies
+    ):
+
+        return
+
+
+    # Reuse existing duplicate merging logic
+
+    _merge(
+        tasks,
+        keep,
+        other
+    )
+
+
+# ============================================================
 # SAFE TASK RECOVERY AND ORDERING
 # ============================================================
 
@@ -856,11 +1006,21 @@ def complete_items(
 
         # Recover document requirements
 
-        _uploads(
-            trial,
-            source,
-            merge_submission=merge
+            # Review original AI output before document recovery
+
+        allow_uploads = review_tasks(
+            tasks,
+            source
         )
+
+        # Recover documents only when requirements are clear
+
+        if allow_uploads:
+
+            _uploads(
+                tasks,
+                source
+            )
 
         # Validate recovered dependencies
 
@@ -900,6 +1060,10 @@ def complete_items(
         source
     )
 
+    _merge_interviews(
+    tasks,
+    source
+    )
     # Validate the final dependency graph
 
     try:
