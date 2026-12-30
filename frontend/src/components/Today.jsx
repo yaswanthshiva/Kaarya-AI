@@ -1,4 +1,10 @@
 import Stuck from "./Stuck"
+import ActionVoice from "./ActionVoice"
+import AskPlan from "./AskPlan"
+import DeadlineUpdate from "./DeadlineUpdate"
+import DraftReview from "./DraftReview"
+
+
 import { useEffect, useState } from "react"
 import { supabase } from "../services/supabase"
 import {
@@ -10,9 +16,12 @@ import PushControls from "./PushControls"
 const table = () => supabase.from("kaarya_plans")
 
 export default function Today({
-    plan,
-    setPlan,
-    busy
+  plan,
+  setPlan,
+  busy,
+  setBusy,
+  notice = "",
+  onApplied
 }) {
 
     const [plans, setPlans] = useState([])
@@ -447,24 +456,72 @@ export default function Today({
                 <>
 
                     {/* Recommended action */}
+                    {!plan && current && notice.trim() && (
+
+                    <DeadlineUpdate
+
+                        key={JSON.stringify([
+                        current.id,
+                        current.version,
+                        notice
+                        ])}
+
+                        row={current}
+
+                        notice={notice}
+
+                        show={show}
+
+                        locked={locked}
+
+                        setBusy={setBusy}
+
+                        onApplied={onApplied}
+
+                    />
+
+                    )}
+
+                    {!plan && current && tasks.length > 0 && (
+
+                    <AskPlan
+                        key={`${current.id}-${current.version}-${done.join(",")}`}
+                        tasks={tasks}
+                        done={done}
+                        next={next}
+                    />
+
+                    )}
+
+                    {plan && plan.tasks.length > 0 && (
+
+                    <DraftReview
+                        plan={plan}
+                        setPlan={setPlan}
+                    />
+
+                    )}
 
                     <div className="next">
 
                         <small>Next action</small>
 
                         <strong>
-
                             {next?.title || (
-
-                                done.length === tasks.length
-
-                                    ? "Plan complete"
-
-                                    : "No immediate action"
-
+                            done.length === tasks.length
+                                ? "Plan complete"
+                                : "No immediate action"
                             )}
-
                         </strong>
+
+                        {next && (
+
+                            <ActionVoice
+                            key={`${plan ? "draft" : current?.id}-${next.id}-${next.title}`}
+                            title={next.title}
+                            />
+
+                        )}
 
                     </div>
 

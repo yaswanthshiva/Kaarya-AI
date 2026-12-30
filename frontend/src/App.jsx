@@ -1,6 +1,7 @@
 import { useState } from "react"
 import "./index.css"
 import Today from "./components/Today"
+import VoiceInput from "./components/VoiceInput"
 
 async function post(path, body) {
 
@@ -108,7 +109,31 @@ export default function App() {
         <section>
 
           <h2>Your notice</h2>
+          <VoiceInput
 
+          busy={busy}
+
+          setBusy={setBusy}
+
+          onText={transcript => {
+
+            setText(previous =>
+
+              previous.trim()
+
+                ? previous.trim() + "\n" + transcript
+
+                : transcript
+
+            )
+
+            setPlan(null)
+
+            setError("")
+
+          }}
+
+        />
           <label>
 
             Upload a PDF or screenshot
@@ -161,6 +186,13 @@ export default function App() {
           plan={plan}
           setPlan={setPlan}
           busy={busy}
+          setBusy={setBusy}
+          notice={text}
+          onApplied={() => {
+            setText("")
+            setPlan(null)
+            setError("")
+          }}
         />
 
       </div>
