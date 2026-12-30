@@ -3,7 +3,8 @@ import ActionVoice from "./ActionVoice"
 import AskPlan from "./AskPlan"
 import DeadlineUpdate from "./DeadlineUpdate"
 import DraftReview from "./DraftReview"
-
+import { possibleMatch } from "../services/duplicateCheck"
+import SemanticReview from "./SemanticReview"
 
 import { useEffect, useState } from "react"
 import { supabase } from "../services/supabase"
@@ -16,12 +17,15 @@ import PushControls from "./PushControls"
 const table = () => supabase.from("kaarya_plans")
 
 export default function Today({
-  plan,
-  setPlan,
-  busy,
-  setBusy,
-  notice = "",
-  onApplied
+    plan,
+    setPlan,
+    busy,
+    setBusy,
+    notice = "",
+    onApplied,
+    duplicate,
+    onSeparate,
+    onCancel
 }) {
 
     const [plans, setPlans] = useState([])
@@ -280,6 +284,8 @@ export default function Today({
 
                 query = table().insert({
 
+                    notice_hash: plan.notice_hash ?? null,
+
                     tasks: tasks.map(item => ({
 
                         ...item,
@@ -362,6 +368,288 @@ export default function Today({
             setPending(false)
         }
     }
+
+    // ========================================================
+    // SMART DUPLICATE NOTICE DETECTION
+    // ========================================================
+
+    const match =
+        duplicate?.row ||
+        possibleMatch(plan, plans)
+
+    // ========================================================
+    // SEMANTIC DETECTION DIAGNOSTICS
+    // ========================================================
+
+    console.log(
+        "========== SEMANTIC DEBUG =========="
+    )
+
+    console.log(
+        "Plan available:",
+        !!plan
+    )
+
+    console.log(
+        "Allow copy:",
+        plan?.allowCopy
+    )
+
+    console.log(
+        "Extracted tasks:",
+        plan?.tasks?.length
+    )
+
+    console.log(
+        "Saved plans:",
+        plans.length
+    )
+
+    console.log(
+        "Pending:",
+        pending
+    )
+
+    console.log(
+        "Existing duplicate match:",
+        !!match
+    )
+
+    console.log(
+        "Should run semantic detection:",
+
+        Boolean(
+
+            plan &&
+
+            !plan.allowCopy &&
+
+            plan.tasks.length > 0 &&
+
+            plans.length > 0 &&
+
+            !pending &&
+
+            !match
+
+        )
+    )
+
+    console.log(
+        "===================================="
+    )
+
+
+    if (match) {
+
+        return (
+
+            <section
+                className="duplicate-notice"
+                aria-live="polite"
+            >
+
+
+                <h2>
+
+                    {duplicate
+
+                        ? "Notice already saved"
+
+                        : "Possible duplicate"
+
+                    }
+
+                </h2>
+
+
+                <p>
+
+                    {duplicate
+
+                        ? "This notice matches a previously saved notice."
+
+                        : "The task titles and dates match an existing plan."
+
+                    }
+
+                </p>
+
+
+                <p>
+
+                    Saved on{" "}
+
+                    {new Date(
+                        match.created_at
+                    ).toLocaleString()}
+
+                </p>
+
+
+                <strong>
+
+                    {match.completed.length}
+
+                    {" "}of{" "}
+
+                    {match.tasks.length}
+
+                    {" "}completed
+
+                </strong>
+
+
+                <ul>
+
+                    {match.tasks.map(t => (
+
+                        <li key={t.id}>
+
+                            {match.completed.includes(t.id)
+
+                                ? "✓ "
+
+                                : ""
+
+                            }
+
+                            {t.title}
+
+                            {" "}
+
+                            {t.deadline_text ||
+                                t.scheduled_text ||
+                                ""
+                            }
+
+                        </li>
+
+                    ))}
+
+                </ul>
+
+
+                {/* Open previously saved plan */}
+
+                <button
+
+                    disabled={locked}
+
+                    onClick={() => {
+
+                        show(match)
+
+                        onApplied()
+
+                    }}
+
+                >
+
+                    Open existing plan
+
+                </button>
+
+
+                {/* Allow an intentional separate plan */}
+
+                <button
+
+                    disabled={locked}
+
+                    onClick={() => {
+
+                        if (duplicate) {
+
+                            onSeparate()
+
+                        } else {
+
+                            setPlan({
+
+                                ...plan,
+
+                                allowCopy: true
+
+                            })
+                        }
+
+                    }}
+
+                >
+
+                    Create separate plan
+
+                </button>
+
+
+                {/* Cancel duplicate detection */}
+
+                <button
+
+                    disabled={locked}
+
+                    onClick={onCancel}
+
+                >
+
+                    Cancel
+
+                </button>
+
+
+            </section>
+
+        )
+    }
+
+    // ========================================================
+    // SARVAM SEMANTIC DUPLICATE DETECTION
+    // ========================================================
+
+    if (
+
+        plan &&
+
+        !plan.allowCopy &&
+
+        plan.tasks.length > 0 &&
+
+        plans.length > 0 &&
+
+        !pending
+
+    ) {
+
+        return (
+
+            <SemanticReview
+
+                key={plan.notice_hash}
+
+                plan={plan}
+
+                plans={plans}
+
+                setPlan={setPlan}
+
+                show={show}
+
+                onApplied={onApplied}
+
+                onCancel={onCancel}
+
+                notice={notice}
+
+                locked={locked}
+
+                setBusy={setBusy}
+
+            />
+
+        )
+    }
+
 
     // Dashboard UI
 
@@ -458,47 +746,47 @@ export default function Today({
                     {/* Recommended action */}
                     {!plan && current && notice.trim() && (
 
-                    <DeadlineUpdate
+                        <DeadlineUpdate
 
-                        key={JSON.stringify([
-                        current.id,
-                        current.version,
-                        notice
-                        ])}
+                            key={JSON.stringify([
+                                current.id,
+                                current.version,
+                                notice
+                            ])}
 
-                        row={current}
+                            row={current}
 
-                        notice={notice}
+                            notice={notice}
 
-                        show={show}
+                            show={show}
 
-                        locked={locked}
+                            locked={locked}
 
-                        setBusy={setBusy}
+                            setBusy={setBusy}
 
-                        onApplied={onApplied}
+                            onApplied={onApplied}
 
-                    />
+                        />
 
                     )}
 
                     {!plan && current && tasks.length > 0 && (
 
-                    <AskPlan
-                        key={`${current.id}-${current.version}-${done.join(",")}`}
-                        tasks={tasks}
-                        done={done}
-                        next={next}
-                    />
+                        <AskPlan
+                            key={`${current.id}-${current.version}-${done.join(",")}`}
+                            tasks={tasks}
+                            done={done}
+                            next={next}
+                        />
 
                     )}
 
                     {plan && plan.tasks.length > 0 && (
 
-                    <DraftReview
-                        plan={plan}
-                        setPlan={setPlan}
-                    />
+                        <DraftReview
+                            plan={plan}
+                            setPlan={setPlan}
+                        />
 
                     )}
 
@@ -508,17 +796,17 @@ export default function Today({
 
                         <strong>
                             {next?.title || (
-                            done.length === tasks.length
-                                ? "Plan complete"
-                                : "No immediate action"
+                                done.length === tasks.length
+                                    ? "Plan complete"
+                                    : "No immediate action"
                             )}
                         </strong>
 
                         {next && (
 
                             <ActionVoice
-                            key={`${plan ? "draft" : current?.id}-${next.id}-${next.title}`}
-                            title={next.title}
+                                key={`${plan ? "draft" : current?.id}-${next.id}-${next.title}`}
+                                title={next.title}
                             />
 
                         )}

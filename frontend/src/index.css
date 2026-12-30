@@ -634,7 +634,8 @@ article.reminder {
 
 @keyframes recordingPulse {
 
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
   }
 
@@ -752,7 +753,7 @@ article.reminder {
   background: #f5f7ff;
 }
 
-.ask-plan > summary {
+.ask-plan>summary {
   color: #4338ca;
   cursor: pointer;
   font-size: 18px;
@@ -784,7 +785,7 @@ article.reminder {
   background: #e0e7ff;
 }
 
-.ask-plan > input {
+.ask-plan>input {
   display: block;
   width: 100%;
   padding: 14px;
@@ -797,12 +798,12 @@ article.reminder {
   font-size: 15px;
 }
 
-.ask-plan > input:focus {
+.ask-plan>input:focus {
   outline: 2px solid #818cf8;
   outline-offset: 2px;
 }
 
-.ask-plan > button {
+.ask-plan>button {
   width: 100%;
   margin: 0;
   padding: 13px;
@@ -815,7 +816,7 @@ article.reminder {
   cursor: pointer;
 }
 
-.ask-plan > button:hover:not(:disabled) {
+.ask-plan>button:hover:not(:disabled) {
   background: #4338ca;
 }
 
@@ -833,14 +834,14 @@ article.reminder {
   overflow-wrap: anywhere;
 }
 
-.ask-answer > b {
+.ask-answer>b {
   display: block;
   margin-bottom: 12px;
   color: #4338ca;
   font-size: 15px;
 }
 
-.ask-answer > p {
+.ask-answer>p {
   margin: 0;
   color: #1e293b;
   font-size: 16px;
@@ -848,7 +849,7 @@ article.reminder {
   white-space: pre-line;
 }
 
-.ask-plan > p[role="alert"] {
+.ask-plan>p[role="alert"] {
   padding: 12px;
   border-radius: 10px;
   background: #fef2f2;
@@ -990,7 +991,7 @@ article.reminder {
   border-radius: 16px;
 }
 
-.draft-review > details > summary {
+.draft-review>details>summary {
   color: #4338ca;
   font-size: 17px;
   font-weight: 700;
@@ -1075,4 +1076,96 @@ article.reminder {
     padding: 12px;
   }
 
+}
+
+/* ============================================================
+   SMART DUPLICATE NOTICE DETECTION
+   ============================================================ */
+
+.duplicate-notice {
+  border: 1px solid #c7d2fe;
+  border-top: 5px solid #4f46e5;
+  border-radius: 22px;
+  background: #ffffff;
+  padding: 30px;
+}
+
+.duplicate-notice h2 {
+  margin-bottom: 16px;
+  color: #4338ca;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.duplicate-notice p {
+  margin: 12px 0;
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.duplicate-notice strong {
+  display: block;
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid #a7f3d0;
+  border-radius: 12px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 17px;
+}
+
+.duplicate-notice ul {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+}
+
+.duplicate-notice li {
+  margin-bottom: 10px;
+  padding: 15px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  color: #334155;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.duplicate-notice button {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 15px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.duplicate-notice button:first-of-type {
+  background: #4f46e5;
+  color: white;
+}
+
+.duplicate-notice button:first-of-type:hover {
+  background: #4338ca;
+}
+
+.duplicate-notice button:nth-of-type(2) {
+  background: #eef2ff;
+  color: #4338ca;
+  border: 1px solid #c7d2fe;
+}
+
+.duplicate-notice button:last-of-type {
+  background: white;
+  color: #64748b;
+  border: 1px solid #cbd5e1;
+}
+
+.duplicate-notice button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

@@ -12,6 +12,7 @@ from app.api.documents import router as documents_router
 from app.api.unblock import router as unblock_router
 from app.api.action_voice import router as action_voice_router
 from app.api.ask import router as ask_router
+from app.api.duplicate import router as duplicate_router
 
 app = FastAPI(
     title="Kaarya AI",
@@ -24,6 +25,7 @@ app.include_router(unblock_router)
 app.include_router(voice_router)
 app.include_router(action_voice_router)
 app.include_router(ask_router)
+app.include_router(duplicate_router)
 
 @app.get("/", include_in_schema=False)
 def home():
